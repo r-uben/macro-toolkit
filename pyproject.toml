@@ -1,0 +1,99 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "macro-toolkit"
+version = "0.1.0"
+description = "Macro empirical toolkit: FRED data, Local Projections, LP-IV estimation"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [
+    { name = "Ruben Fernandez-Fuertes", email = "fernandezfuertesruben@gmail.com" }
+]
+keywords = ["macroeconomics", "local-projections", "impulse-response", "monetary-policy", "econometrics"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Information Analysis",
+]
+
+dependencies = [
+    "pandas>=2.0",
+    "numpy>=1.24",
+    "statsmodels>=0.14",
+    "fredapi>=0.5",
+    "matplotlib>=3.7",
+    "scipy>=1.10",
+    "rich>=13.0",
+    "joblib>=1.3",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+    "pytest-cov>=4.0",
+    "ruff>=0.1",
+    "mypy>=1.0",
+]
+
+[project.scripts]
+# CLI entry points (optional)
+macro-fred = "macro_toolkit.data.fred:main"
+
+[project.urls]
+Homepage = "https://github.com/rubenffuertes/macro-toolkit"
+Documentation = "https://github.com/rubenffuertes/macro-toolkit#readme"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/macro_toolkit"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]
+ignore = ["E501"]  # Line length handled separately
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+markers = [
+    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+]
+filterwarnings = [
+    "ignore::DeprecationWarning",
+]
+
+[tool.coverage.run]
+source = ["src/macro_toolkit"]
+branch = true
+omit = [
+    "*/tests/*",
+    "*/__pycache__/*",
+    # These modules need separate tests with specialized data fixtures
+    "src/macro_toolkit/data/narrative.py",
+    "src/macro_toolkit/data/surprises.py",
+    "src/macro_toolkit/plotting/diagnostics.py",
+]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "raise NotImplementedError",
+    "if __name__ == .__main__.:",
+    "if TYPE_CHECKING:",
+]
+fail_under = 80
+show_missing = true
+
+[tool.mypy]
+python_version = "3.11"
+warn_return_any = true
+warn_unused_configs = true
